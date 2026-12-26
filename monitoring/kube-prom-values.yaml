@@ -8,6 +8,15 @@
 #
 # The chart deploys Prometheus, Alertmanager, Grafana, node-exporter, and kube-state-metrics.
 
+# EKS runs the control plane (controller manager, scheduler, etcd) and does not expose their metrics
+# endpoints. Left enabled, these scrape targets are always down and their alerts fire all the time.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
 prometheus:
   prometheusSpec:
     retention: 10d

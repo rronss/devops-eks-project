@@ -9,7 +9,7 @@
 #
 # Wire Grafana to Loki: Connections → Data sources → Add Loki
 #   URL: http://loki:3100
-# Then Explore → pick data source "Loki" → try:  {namespace="sawe"}
+# Then Explore → pick data source "Loki" → try:  {namespace="seyoawe"}
 
 loki:
   enabled: true
