@@ -155,8 +155,9 @@ pipeline {
                     # Publish 8080 to the Docker host. Container bridge IPs (e.g. 172.17.0.x) are not
                     # reachable from a Jenkins controller running inside another container; use host
                     # gateway + mapped port instead (Linux bridge: 172.17.0.1, Desktop: host.docker.internal).
-                    # Published image runs as non-root but /app is root-owned → PermissionError on ./seyoawe-community.
-                    # Run as root for E2E only until the engine image includes chown for that user (see Dockerfile.engine).
+                    # --user root was added when /app in the engine image was root-owned (PermissionError on ./seyoawe-community).
+                    # docker/Dockerfile.engine now chowns /app to the seyoawe user, and engine-ci runs the image without this flag,
+                    # so it is probably not needed any more. It stays until that is checked on Jenkins.
                     docker run -d -P --user root --name ${env.E2E_ENGINE_CONTAINER} ${env.ENGINE_IMAGE}
                     ENGINE_HOST=172.17.0.1
                     if command -v getent >/dev/null 2>&1 && getent hosts host.docker.internal >/dev/null 2>&1; then
@@ -202,7 +203,8 @@ pipeline {
                     mkdir -p dist/${env.ARTIFACT_NAME}/binaries
                     cp cli/sawectl.py cli/dsl.schema.json cli/module.schema.json cli/requirements.txt VERSION \
                        dist/${env.ARTIFACT_NAME}/
-                    cp -r cli/binaries/linux cli/binaries/macos.arm dist/${env.ARTIFACT_NAME}/binaries/
+                    # Only the macOS (arm64) binary is packaged. There is no Linux build of sawectl in this repo; on Linux use sawectl.py.
+                    cp -r cli/binaries/macos.arm dist/${env.ARTIFACT_NAME}/binaries/
                     cd dist
                     tar czf ${env.ARTIFACT_NAME}.tar.gz ${env.ARTIFACT_NAME}/
                     sha256sum ${env.ARTIFACT_NAME}.tar.gz > ${env.ARTIFACT_NAME}.tar.gz.sha256
