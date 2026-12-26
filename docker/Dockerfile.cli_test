@@ -12,15 +12,14 @@ COPY cli/tests-cli/ cli/tests-cli/
 # Install the CLI requirements and pytest
 RUN pip install --no-cache-dir -r cli/requirements.txt
 
-# Run both unit and integration tests
+# Runs every suite (unit, integration, E2E). The E2E tests need a running engine at ENGINE_URL.
 CMD ["pytest", "cli/tests-cli/", "-v"]
 
-
-### Can simply access locally the cli using:
-### docker run -it cli-test:latest bash
-
-### Build image using this dockerfile and repo root as context:
-### docker build -f docker/Dockerfile.cli_test -t cli-test ..
-
-# Run test image:
-# docker run --rm cli-test
+# Build (context is the repo root):
+#   docker build -f docker/Dockerfile.cli_test -t cli-test .
+# Unit and integration tests only (no engine needed):
+#   docker run --rm cli-test pytest cli/tests-cli/unit cli/tests-cli/integration -v
+# Every suite, against an engine that listens on port 8080 of the host:
+#   docker run --rm -e ENGINE_URL=http://host.docker.internal:8080 cli-test
+# A shell inside the image:
+#   docker run --rm -it cli-test bash

@@ -12,7 +12,7 @@ Provisioning and configuration for **Jenkins** (remote EC2) and the **EKS cluste
 | [`inventory.sh`](inventory.sh)                                            | Dynamic JSON inventory; reads `JENKINS_EIP` from [`../configure-env/.env`](../configure-env/.env).                                   |
 | [`inventory.ini`](inventory.ini)                                          | Static fallback (replace `{{ JENKINS_EIP }}` manually).                                                                              |
 | [`playbooks/configure-jenkins.yml`](playbooks/configure-jenkins.yml)      | Installs Docker, runs `jenkins/jenkins:lts-jdk21`, plugins, AWS CLI in container, Groovy init for `cli-ci`, `engine-ci`, `cd` jobs. |
-| [`playbooks/configure-eks.yml`](playbooks/configure-eks.yml)              | Refreshes kubeconfig, installs `kube-prometheus-stack` + `loki-stack`, applies `k8s/base` manifests, waits for rollouts. Runs on localhost. |
+| [`playbooks/configure-eks.yml`](playbooks/configure-eks.yml)              | Refreshes kubeconfig, installs `kube-prometheus-stack` + `loki-stack`, applies the `k8s/overlays/cd` manifests (`k8s/base` + ECR image names), waits for rollouts. Runs on localhost. |
 
 ---
 

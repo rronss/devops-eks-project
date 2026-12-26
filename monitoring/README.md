@@ -9,6 +9,11 @@ Full observability stack for the `devops-eks-cluster`:
 | Alerting    | Alertmanager → Slack (default + critical routes)            |
 | Logging     | Loki + Promtail (`loki-stack`)                              |
 
+Two things to know before using it:
+
+- **No alert is delivered yet.** The Slack `api_url` in `kube-prom-values.yaml` is a placeholder, and `ansible/playbooks/configure-eks.yml` installs the file as it is. Alertmanager runs, but nothing reaches Slack until a real webhook is supplied (section 5).
+- **Grafana is public.** It is exposed through an internet-facing AWS LoadBalancer over plain HTTP (no TLS).
+
 Values files in this folder:
 
 - [`kube-prom-values.yaml`](kube-prom-values.yaml) — Prometheus / Alertmanager / Grafana / node-exporter / kube-state-metrics.
@@ -46,26 +51,26 @@ Promtail runs as a DaemonSet and streams `/var/log/pods` into Loki. 7-day retent
 
 ## 3. Open Grafana
 
-The chart exposes Grafana on an AWS ELB. Get the URL:
+The chart exposes Grafana on an AWS ELB. `kube-prom-values.yaml` does not set an admin password, so the chart generates one and stores it in a secret. Get the URL and the password:
 
 ```bash
 kubectl -n monitoring get svc kube-prom-grafana \
   -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'; echo
 
 kubectl -n monitoring get secret kube-prom-grafana \
-  -o jsonpath='{.data.admin-password}' | base64 -d; echo   # default: admin
+  -o jsonpath='{.data.admin-password}' | base64 -d; echo
 ```
 
 Prefer to keep it private? Use port-forward instead:
 
 ```bash
 kubectl -n monitoring port-forward svc/kube-prom-grafana 3000:80
-# http://localhost:3000   user: admin   pass: admin  (change it)
+# http://localhost:3000   user: admin   pass: from the secret above
 ```
 
 ### Add Loki as a Grafana data source
 
-Grafana UI → **Connections → Data sources → Add data source → Loki** → URL `http://loki:3100` → **Save & test**. Then **Explore → (Loki) → `{namespace="sawe"}`** to tail pod logs.
+Grafana UI → **Connections → Data sources → Add data source → Loki** → URL `http://loki:3100` → **Save & test**. Then **Explore → (Loki) → `{namespace="seyoawe"}`** to tail pod logs.
 
 ---
 
@@ -89,7 +94,7 @@ About 30 Kubernetes dashboards load automatically (Dashboards → Browse). Nice 
 - anything → `#alerts`
 - `severity="critical"` → `#alerts-critical`
 
-**Before the first `helm upgrade`**, replace the two `REPLACE/ME/WITH-YOUR-WEBHOOK` placeholders with an actual Slack Incoming Webhook URL (Slack → Apps → *Incoming Webhooks*). For a quick demo without Slack, point `api_url` at a free endpoint from [webhook.site](https://webhook.site).
+**Before the first `helm upgrade`**, replace the two `REPLACE/ME/WITH-YOUR-WEBHOOK` placeholders with an actual Slack Incoming Webhook URL (Slack → Apps → *Incoming Webhooks*). Until then no alert is delivered. The webhook URL is a secret: do not commit the file with the real URL in it. For a quick demo without Slack, point `api_url` at a free endpoint from [webhook.site](https://webhook.site).
 
 Verify alert routing:
 

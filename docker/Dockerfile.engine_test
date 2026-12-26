@@ -14,17 +14,12 @@ RUN pip install --no-cache-dir -r engine/requirements.txt
 # Make scripts executable
 RUN chmod +x engine/run.sh engine/seyoawe.linux engine/seyoawe.macos.arm
 
-# Run both unit and integration tests
+# Runs every suite (unit, integration, E2E). The E2E tests need a running engine at ENGINE_URL.
 CMD ["pytest", "engine/tests-engine/", "-v"]
 
-
-### Build engine_test locally:
-### docker build -f docker/Dockerfile.engine_test -t engine-app ..
-### ARM build:
-### docker build --platform linux/amd64 -f docker/Dockerfile.engine_test -t engine-app ..
-
-
-### Run engine_test locally:
-### docker run -p 5000:5000 engine-app
-## ARM RUN:
-## docker run --platform linux/amd64 -p 5000:5000 engine-app 
+# Build (context is the repo root):
+#   docker build -f docker/Dockerfile.engine_test -t engine-test .
+# Unit and integration tests only (no engine needed):
+#   docker run --rm engine-test pytest engine/tests-engine/unit engine/tests-engine/integration -v
+# Every suite, against an engine that listens on port 8080 of the host:
+#   docker run --rm -e ENGINE_URL=http://host.docker.internal:8080 engine-test
