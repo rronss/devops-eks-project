@@ -1,0 +1,31 @@
+# Copy to terraform.tfvars and fill in your values (terraform.tfvars is gitignored).
+#   cp terraform.tfvars.example terraform.tfvars
+
+# Region. The Jenkinsfiles and the Ansible playbooks are written for il-central-1.
+aws_region = "il-central-1"
+
+# Prefix for resource names. The IAM role is named <project_name>-ec2-role, and
+# terraform/devops-eks-cluster expects "jenkins_master-ec2-role" (jenkins_cd_role_name).
+project_name = "jenkins_master"
+
+# Network for the Jenkins VPC and its public subnet.
+vpc_cidr    = "10.0.0.0/16"
+subnet_cidr = "10.0.1.0/24"
+
+# Ubuntu AMI ID for your region (the playbook uses apt and the "ubuntu" user).
+# Must be x86_64: the engine binary (engine/seyoawe.linux) is built for x86-64.
+ami_id = "ami-xxxxxxxxxxxxxxxxx"
+
+# Instance size for the Jenkins host.
+instance_type = "t3.medium"
+
+# Name of an existing EC2 key pair (used for SSH by Ansible).
+key_name = "your-key-pair-name"
+
+# Your public IP as a /32. SSH (22) and port 9100 are only open to it.
+admin_cidr = "203.0.113.10/32"
+
+# Optional. Who can reach Jenkins on port 8080. The default is open to everyone
+# because the GitHub webhook has to reach it. Narrow it to your IP plus the
+# GitHub webhook ranges (the "hooks" list at https://api.github.com/meta).
+# jenkins_ui_cidrs = ["203.0.113.10/32"]

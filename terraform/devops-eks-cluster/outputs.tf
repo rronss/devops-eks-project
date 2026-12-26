@@ -15,5 +15,5 @@ output "aws_region" {
 }
 
 output "grafana_access" {
-  value = "kubectl port-forward svc/kube-prometheus-stack-grafana 3000:80 -n monitoring"
+  value = "kubectl port-forward svc/kube-prom-grafana 3000:80 -n monitoring"
 }

@@ -1,0 +1,16 @@
+# Optional. Every variable in variables.tf has a default, so terraform apply works without this file.
+# To change a value: cp terraform.tfvars.example terraform.tfvars (terraform.tfvars is gitignored).
+
+# Region and cluster name. jenkins/Jenkinsfile.cd and the Ansible playbooks use these same values.
+aws_region   = "il-central-1"
+cluster_name = "devops-eks-cluster"
+
+# Worker nodes.
+instance_type = "t3.medium"
+desired_size  = 2
+min_size      = 1
+max_size      = 3
+
+# IAM role of the Jenkins EC2 instance. It gets cluster access so the cd job can run kubectl.
+# Must match <project_name>-ec2-role from terraform/jenkins-master.
+jenkins_cd_role_name = "jenkins_master-ec2-role"

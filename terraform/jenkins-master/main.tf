@@ -103,7 +103,7 @@ resource "aws_security_group" "ec2_sg" {
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = var.jenkins_ui_cidrs
   }
 
   # node_exporter — only from your own IP.
@@ -347,6 +347,14 @@ variable "existing_vpc_id" {
 variable "admin_cidr" {
   description = "Your public IP as a /32 (e.g. 1.2.3.4/32). SSH and node_exporter are only open to it"
   type        = string
+}
+
+# cli-ci and engine-ci are started by a GitHub webhook, so GitHub must reach port 8080.
+# That is why the default is open to everyone. Narrow it in terraform.tfvars.
+variable "jenkins_ui_cidrs" {
+  description = "CIDR blocks allowed to reach Jenkins on port 8080 (UI and GitHub webhook)"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
 }
 
 variable "eks_cluster_name" {

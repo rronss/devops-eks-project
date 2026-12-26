@@ -59,7 +59,7 @@ variable "min_size" {
 }
 
 variable "jenkins_cd_role_name" {
-  description = "IAM role name of the Jenkins EC2 instance (infrastructure/jenkins-master-aws). Empty string skips EKS access entry."
+  description = "IAM role name of the Jenkins EC2 instance (terraform/jenkins-master creates <project_name>-ec2-role). Empty string skips EKS access entry."
   type        = string
   default     = "jenkins_master-ec2-role"
 }
