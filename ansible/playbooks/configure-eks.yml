@@ -2,7 +2,8 @@
 # Configure a freshly applied `devops-eks-cluster`:
 #   1. refresh kubeconfig
 #   2. install the observability stack (kube-prometheus-stack + loki)
-#   3. deploy the sawe workloads (StatefulSet + Deployment) from k8s/base
+#   3. deploy the sawe workloads (StatefulSet + Deployment) from k8s/overlays/cd
+#      (k8s/base plus the ECR image names; the images must already be in ECR)
 #   4. wait for rollouts and print the Grafana URL + admin password
 #
 # Runs on your laptop — no SSH target. Needs `aws`, `kubectl`, and `helm` on PATH.

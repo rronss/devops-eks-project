@@ -91,23 +91,38 @@ if [ -z "$VPC_ID" ] || [ "$VPC_ID" = "None" ]; then
 else
   echo "[destroy-eks] scanning VPC ${VPC_ID} for orphan LB resources"
 
+  # The lists below are read with a while-read loop instead of `mapfile`,
+  # because the default bash on macOS (3.2) has no `mapfile`. That bash also
+  # treats an empty array as unset under `set -u`, so each list is checked
+  # for length before it is looped over.
+
   # Classic ELBs
-  mapfile -t CLB_NAMES < <(aws elb describe-load-balancers --region "$AWS_REGION" \
+  CLB_NAMES=()
+  while IFS= read -r LB; do
+    CLB_NAMES+=("$LB")
+  done < <(aws elb describe-load-balancers --region "$AWS_REGION" \
     --query "LoadBalancerDescriptions[?VPCId=='${VPC_ID}'].LoadBalancerName" \
     --output text | tr '\t' '\n' | sed '/^$/d')
-  for LB in "${CLB_NAMES[@]}"; do
-    echo "[destroy-eks] deleting classic ELB: $LB"
-    aws elb delete-load-balancer --region "$AWS_REGION" --load-balancer-name "$LB" || true
-  done
+  if [ "${#CLB_NAMES[@]}" -gt 0 ]; then
+    for LB in "${CLB_NAMES[@]}"; do
+      echo "[destroy-eks] deleting classic ELB: $LB"
+      aws elb delete-load-balancer --region "$AWS_REGION" --load-balancer-name "$LB" || true
+    done
+  fi
 
   # ALBs / NLBs
-  mapfile -t LBV2_ARNS < <(aws elbv2 describe-load-balancers --region "$AWS_REGION" \
+  LBV2_ARNS=()
+  while IFS= read -r ARN; do
+    LBV2_ARNS+=("$ARN")
+  done < <(aws elbv2 describe-load-balancers --region "$AWS_REGION" \
     --query "LoadBalancers[?VpcId=='${VPC_ID}'].LoadBalancerArn" \
     --output text | tr '\t' '\n' | sed '/^$/d')
-  for ARN in "${LBV2_ARNS[@]}"; do
-    echo "[destroy-eks] deleting v2 LB: $ARN"
-    aws elbv2 delete-load-balancer --region "$AWS_REGION" --load-balancer-arn "$ARN" || true
-  done
+  if [ "${#LBV2_ARNS[@]}" -gt 0 ]; then
+    for ARN in "${LBV2_ARNS[@]}"; do
+      echo "[destroy-eks] deleting v2 LB: $ARN"
+      aws elbv2 delete-load-balancer --region "$AWS_REGION" --load-balancer-arn "$ARN" || true
+    done
+  fi
 
   # Wait for ELB-owned ENIs to disappear (up to 2 minutes)
   if [ "${#CLB_NAMES[@]}" -gt 0 ] || [ "${#LBV2_ARNS[@]}" -gt 0 ]; then
@@ -123,13 +138,18 @@ else
   fi
 
   # Auto-created k8s-elb-* security groups
-  mapfile -t SG_IDS < <(aws ec2 describe-security-groups --region "$AWS_REGION" \
+  SG_IDS=()
+  while IFS= read -r SG; do
+    SG_IDS+=("$SG")
+  done < <(aws ec2 describe-security-groups --region "$AWS_REGION" \
     --filters "Name=vpc-id,Values=${VPC_ID}" "Name=group-name,Values=k8s-elb-*" \
     --query 'SecurityGroups[].GroupId' --output text | tr '\t' '\n' | sed '/^$/d')
-  for SG in "${SG_IDS[@]}"; do
-    echo "[destroy-eks] deleting orphan SG: $SG"
-    aws ec2 delete-security-group --region "$AWS_REGION" --group-id "$SG" || true
-  done
+  if [ "${#SG_IDS[@]}" -gt 0 ]; then
+    for SG in "${SG_IDS[@]}"; do
+      echo "[destroy-eks] deleting orphan SG: $SG"
+      aws ec2 delete-security-group --region "$AWS_REGION" --group-id "$SG" || true
+    done
+  fi
 fi
 
 # ── 4. terraform destroy ─────────────────────────────────────────────────────

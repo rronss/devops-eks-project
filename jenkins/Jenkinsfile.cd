@@ -7,7 +7,7 @@
 //   Job: cd → Configure → Build Triggers →
 //   "Build after other projects are built" → Projects: cli-ci, engine-ci → Trigger: Stable
 //
-// IAM on the Jenkins EC2 role (infrastructure/jenkins-master-aws/terraform/main.tf):
+// IAM on the Jenkins EC2 role (terraform/jenkins-master/main.tf):
 //   eks:DescribeCluster, eks:ListClusters, ecr:DescribeImages, ecr:GetAuthorizationToken.
 //   Cluster access: terraform/devops-eks-cluster grants the Jenkins EC2 role an EKS access entry
 //   (AmazonEKSClusterAdminPolicy).

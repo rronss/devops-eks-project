@@ -228,6 +228,7 @@
         - "init.groovy.d/aws-secrets.groovy"
 
     - name: Deploy admin user creation script
+      no_log: true  # the file content holds the admin password; keep it out of the Ansible output
       copy:
         dest: "{{ jenkins_home }}/init.groovy.d/create-admin.groovy"
         mode: "0644"
