@@ -10,40 +10,20 @@ My work in this repository is everything around the application: `docker/`, `jen
 
 [Architecture](#architecture) · [Quick start](#quick-start) · [Pipelines](#cicd-pipelines) · [Access points](#access-points) · [Known limitations](#known-limitations) · [Documentation](#documentation)
 
-- **Current version:** see [`VERSION`](VERSION)
-- **ECR repositories:** `sawe-engine` · `sawe-cli`
-- **Docker Hub:** `ronsss/sawe-engine` · `ronsss/sawe-cli`
-- **App docs (upstream SeyoAWE documentation):** [`docs/seyoawe.md`](docs/seyoawe.md)
+- | | |
+|---|---|
+| Current version | see [`VERSION`](VERSION) |
+| ECR repositories | `sawe-engine` · `sawe-cli` |
+| Docker Hub | `ronsss/sawe-engine` · `ronsss/sawe-cli` |
+| App docs (upstream SeyoAWE documentation) | [`docs/seyoawe.md`](docs/seyoawe.md) |
 
 ---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    dev(["Developer"]) -- "git push" --> gh["GitHub"]
-    gh -- "webhook" --> ci
+![From a git push to a rollout on EKS](docs/architecture.svg)
 
-    subgraph jenkins["Jenkins on EC2 (Terraform + Ansible)"]
-        ci["cli-ci / engine-ci<br/>lint, unit, integration, E2E<br/>docker build"]
-        cd["cd<br/>kustomize, kubectl apply<br/>rollout restart + status"]
-        ci -- "on success" --> cd
-    end
-
-    ci -- "push images" --> reg[("Docker Hub + Amazon ECR")]
-    sm[("AWS Secrets Manager")] -. "Docker Hub login, GitHub PAT,<br/>Slack webhook" .-> ci
-
-    subgraph eks["Amazon EKS (Terraform)"]
-        engine["sawe-engine<br/>StatefulSet + EBS volume"]
-        cli["sawe-cli<br/>Deployment"]
-        mon["Prometheus, Grafana, Loki"]
-    end
-
-    cd -- "deploy" --> engine
-    cd -- "deploy" --> cli
-    reg -. "image pull" .-> engine
-    reg -. "image pull" .-> cli
-```
+<sub>Animated diagram, drawn by `docs/make_architecture_svg.py`.</sub>
 
 **CI phase** (`cli-ci`, `engine-ci`): Developer pushes code → Jenkins checks out → lint → unit / integration / E2E tests → Docker build → push to **Docker Hub + AWS ECR**. `cli-ci` also packages a tarball and tags the release on GitHub (via PAT from Secrets Manager).
 
