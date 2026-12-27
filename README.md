@@ -36,7 +36,7 @@ My work in this repository is everything around the application: `docker/`, `jen
 ## Repository Structure
 
 ```
-devops-eks-project/
+jenkins-eks-cicd/
 ├── engine/              # SeyoAWE engine (binary + config + modules + tests + run.sh)
 ├── cli/                 # sawectl CLI (Python) + tests
 ├── modules/, workflows/ # SeyoAWE dummy module and sample workflows (application content)
@@ -71,8 +71,8 @@ devops-eks-project/
 Required globally: **Python 3.10+**, **Docker**, **Terraform**, **Ansible**, **AWS CLI**, **kubectl**, **Helm**.
 
 ```bash
-git clone <this-repo> devops-eks-project
-cd devops-eks-project
+git clone https://github.com/rronss/jenkins-eks-cicd.git
+cd jenkins-eks-cicd
 cp configure-env/.env.example configure-env/.env   # filled in at step 4
 ```
 
